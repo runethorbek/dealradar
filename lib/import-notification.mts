@@ -1,22 +1,3 @@
-export type ImportRecommendation = {
-  productId: string;
-  externalUrl: string;
-  title: string;
-  source?: string;
-  brand?: string | null;
-  listingText?: string | null;
-  articleCondition?: string | null;
-  sizeGuess?: string | null;
-  translatedListingTextDa?: string | null;
-  currentPrice: string | null;
-  currency: string | null;
-  sourceCurrentPrice: string | null;
-  sourceCurrency: string | null;
-  hidden: boolean;
-  preferenceScore: number;
-  dealScore: number;
-};
-
 export const vintedSource = "vinted.com";
 export const zalandoSource = "zalando.dk";
 

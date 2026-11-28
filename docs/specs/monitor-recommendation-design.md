@@ -1,6 +1,13 @@
 # Monitor-Driven Recommendations and Alerts: Design
 
-> Status: **Proposed.** This is the Phase 1 design for #72, written for #74. It
+> Status: **Implemented.** #72 was completed and closed on 2026-11-28. This
+> document is the historical design record: statements marked **Proposed**
+> record the design as reviewed, and current behavior is described in
+> `docs/recommendation-policy.md`, `docs/import-contract.md`, and
+> `docs/ubiquitous-language.md`. The cross-repository rollout and rollback in
+> [§12](#12-cross-repository-rollout) still apply.
+>
+> Original status: **Proposed.** This is the Phase 1 design for #72, written for #74. It
 > needs human architecture review before any Phase 2+ work starts (the #72
 > review gate). It changes no code, migration, configuration, feed, Slack
 > message, or Gemini prompt in either repository. The repository owner
@@ -1696,7 +1703,11 @@ they apply. They are not open decisions.
 
 ## 12. Cross-repository rollout
 
-All of this is **Proposed** and answers #72 §14.
+This answers #72 §14. It was written as **Proposed** and followed during the
+rollout. The deployment order rule and the general rollback approach still
+apply; the references to the legacy per-import message, the observation
+period, and slice-specific rollback targets (such as S3b and S5) are
+historical.
 
 - **Which repository changes first.**
   1. DealRadar S1, a test-only change that pins tolerance of unknown fields

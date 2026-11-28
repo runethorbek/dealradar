@@ -629,7 +629,7 @@ Slack is the notification layer. It is not part of the scraping pipeline. DealRa
 
 The rules are in `docs/recommendation-policy.md` and the terms in `docs/ubiquitous-language.md`.
 
-A Slack delivery failure never fails an import. The Daily summary and Watched alerts are retried on a later delivery attempt without duplicates.
+A Slack delivery failure never fails an import. The Daily summary and Watched alerts are retried on a later delivery attempt with the same Slack client_msg_id. A message can be sent more than once if DealRadar does not record a send that Slack accepted (see `docs/recommendation-policy.md`).
 
 Not implemented: triggering a rescan from Slack.
 

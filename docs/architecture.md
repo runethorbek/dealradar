@@ -257,6 +257,16 @@ monitor) and Watched alerts are defined in `docs/recommendation-policy.md`.
 
 A Slack delivery failure should not cause an otherwise successful import to fail.
 
+## Cross-repository rollout
+
+`deals` and `dealradar` deploy independently. A contract addition that
+DealRadar must support (see `docs/import-contract.md`) ships in DealRadar
+first, then in `deals`. The monitor-definition migrations (`028`–`032`) are
+additive and are not reverted, so a code rollback across them is a Vercel
+instant rollback. The full deployment order and rollback
+steps for monitor definitions are in §12 of
+`docs/specs/monitor-recommendation-design.md`.
+
 ## Partial scan failures
 
 Scrapers may complete with warnings.

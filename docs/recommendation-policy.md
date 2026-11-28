@@ -144,12 +144,17 @@ in `docs/ubiquitous-language.md`.
   evaluation-run finalizer, or, for an import with no evaluation candidates,
   the import route after the per-import message. There is no time-based
   fallback; a day with no completed import has no summary.
-- **Once per date.** `produceDailySummary` (`lib/daily-summary.mts`) persists
+- **One summary per date.** `produceDailySummary` (`lib/daily-summary.mts`) persists
   the content in `daily_summaries` (migration 030) before sending, claims the
   row, sends with a client_msg_id derived from the date, and marks it sent.
   A failed send releases the claim: the Workflow step throws so its retries
   try again, and any later import on the same date retries it with the same
-  content. A summary is never sent after its date. Without an Active monitor
+  content. If Slack accepted the message but DealRadar did not record it as
+  sent (a lost Slack response, a failed database update, or a stopped process
+  whose 15-minute claim lapses), a retry sends it again with the same
+  client_msg_id, so it can be sent more than once; whether Slack drops the
+  repeat is not verified (R5 in the design). A summary is never sent after its
+  date. Without an Active monitor
   no summary is produced.
 
 ## Watched alert
@@ -222,7 +227,10 @@ A Watched alert has one of three reasons: **crossing** and **new best**, per
   the detection compared (the source pair when the observation has a source
   price, otherwise the normalized pair) and the same currency; an unknown
   price or a different currency expires it. An expired reason is left out of
-  the message; the other reasons of the observation are still sent.
+  the message; the other reasons of the observation are still sent. As for the
+  Daily summary, an alert can be sent more than once: if Slack accepted the
+  message but DealRadar did not record it as sent, a retry sends it again with
+  the same client_msg_id.
 - **Failures.** A detection or delivery failure in the import route is logged
   and never fails the import. In the Workflow step, an alert failure makes
   the step throw only after the Daily summary was attempted, so the step's
