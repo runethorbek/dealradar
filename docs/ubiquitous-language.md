@@ -215,10 +215,11 @@ also evidence for the Deal score.
 The once-per-day Slack message, per Europe/Copenhagen date, with one Best match
 per Active monitor, its Qualifying product and not-yet-evaluated counts, each
 monitor's freshness, and the import's monitor definition and Scan warnings. It
-is produced from persisted state after the first import of the day, at most
-once per date, and never after its date. There is no Daily summary without an
-Active monitor. Since #90 it is the only Recommendation. It is separate from
-the per-import message, which has only import counts and Scan warnings.
+is produced from persisted state after the first import of the day, retried
+within its date until it is recorded as sent, and never sent after its date.
+There is no Daily summary without an Active monitor. Since #90 it is the only
+Recommendation. It is separate from the per-import message, which has only
+import counts and Scan warnings.
 
 ## Watched alert
 
@@ -239,13 +240,22 @@ has one or more reasons:
   historical-low event on the observation. It needs no monitor membership and
   no Discount, and the alert states the drop versus the previous price.
 
-One message is sent per product and observation, listing every reason, and at
-most once. A historical low and threshold reasons of the same observation are
-the same message. A pending alert is not sent once it no longer holds; it
+One message is sent per product and observation, listing every reason. A
+historical low and threshold reasons of the same observation are the same
+message. A pending alert is not sent once it no longer holds; it
 expires. A threshold reason holds while the product is Watched, visible, and
 still qualifying for that monitor. A historical-low reason holds while the
 product is Watched and visible and its current price, in the same currency
 pair, is not higher than the alerted observation's price.
+
+A Daily summary or Watched alert can be sent more than once, and delivery is
+retried but not guaranteed. If Slack accepts a message but DealRadar does not
+record it as sent (the Slack response is lost, the database update fails, or
+the process stops first, in which case the claim lapses after 15 minutes), a
+later delivery sends it again with the same client_msg_id. Whether Slack drops
+that repeat is not verified. A retry happens only when a later delivery runs,
+and only while the Daily summary is within its date or the Watched alert still
+holds.
 
 ## Qualifying episode
 

@@ -1,4 +1,3 @@
-import type { ImportRecommendation } from "./import-notification.mts";
 import {
   defaultVintedSettings,
   vintedArticleConditions,
@@ -27,6 +26,25 @@ export type ImportEvaluationResult = {
   translatedListingTextDa?: string | null;
 };
 
+export type EvaluatedProduct = {
+  productId: string;
+  externalUrl: string;
+  title: string;
+  source?: string;
+  brand?: string | null;
+  listingText?: string | null;
+  articleCondition?: string | null;
+  sizeGuess?: string | null;
+  translatedListingTextDa?: string | null;
+  currentPrice: string | null;
+  currency: string | null;
+  sourceCurrentPrice: string | null;
+  sourceCurrency: string | null;
+  hidden: boolean;
+  preferenceScore: number;
+  dealScore: number;
+};
+
 export type EvaluationCandidate = Pick<
   ImportEvaluationResult,
   | "productId"
@@ -46,7 +64,7 @@ export type EvaluationCandidate = Pick<
 >;
 
 type EvaluationScores = Pick<
-  ImportRecommendation,
+  EvaluatedProduct,
   "preferenceScore" | "dealScore"
 >;
 
@@ -71,7 +89,7 @@ export type EvaluationMetrics = {
 };
 
 export type CandidateEvaluationRun = {
-  evaluatedProducts: ImportRecommendation[];
+  evaluatedProducts: EvaluatedProduct[];
   metrics: EvaluationMetrics;
 };
 
@@ -402,7 +420,7 @@ export async function evaluateCandidates(
     return { evaluatedProducts: [], metrics };
   }
 
-  const evaluated: ImportRecommendation[] = [];
+  const evaluated: EvaluatedProduct[] = [];
   for (const candidate of candidates) {
     const attempt = await evaluateCandidateWithRetry(candidate, evaluateCandidate, options);
     addEvaluationMetrics(metrics, { ...attempt.metrics, candidatesSelected: 0 });
