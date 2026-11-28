@@ -148,6 +148,13 @@ as `null` (unconfigured) or one of:
 Unknown keys are ignored at the document and monitor level and rejected inside
 `recommendation`. The order of `monitors` is not checked.
 
+Within `contract_version` 1, Deals can therefore add top-level or monitor-level
+keys without DealRadar changes. A new monitor `source`, a new recommendation
+`strategy`, or a new key inside `recommendation` makes DealRadar reject the
+whole document and keep its stored definitions, so DealRadar must support the
+addition before Deals publishes it: DealRadar first, then Deals. The same order
+applies to a new `contract_version`.
+
 Definitions are stored in `monitor_definitions` (migration `028`), written in
 the same transaction as products and snapshots. `definition` keeps the
 published monitor object and `definition_ref` the import ref it came from.
@@ -167,8 +174,9 @@ Warnings are logged and returned in the import response under
 `unavailable`, `unsupported_version`, or `rejected`), the number of
 definitions applied, and `productMonitorIdsWithoutDefinition`: the number of
 distinct valid product `monitor_ids` in the import that have no
-`monitor_definitions` row (`null` if the lookup failed). They are not sent to
-Slack.
+`monitor_definitions` row (`null` if the lookup failed). They are not sent in
+the per-import Slack message. When definitions were not updated, the Daily
+summary notes the warning and says it uses the stored definitions.
 
 The stored definitions drive the Daily summary and Watched threshold alerts:
 each Active monitor's `recommendation` sets its strategy and threshold. The
