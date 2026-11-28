@@ -174,8 +174,9 @@ Warnings are logged and returned in the import response under
 `unavailable`, `unsupported_version`, or `rejected`), the number of
 definitions applied, and `productMonitorIdsWithoutDefinition`: the number of
 distinct valid product `monitor_ids` in the import that have no
-`monitor_definitions` row (`null` if the lookup failed). They are not sent to
-Slack.
+`monitor_definitions` row (`null` if the lookup failed). They are not sent in
+the per-import Slack message. When definitions were not updated, the Daily
+summary notes the warning and says it uses the stored definitions.
 
 The stored definitions drive the Daily summary and Watched threshold alerts:
 each Active monitor's `recommendation` sets its strategy and threshold. The
